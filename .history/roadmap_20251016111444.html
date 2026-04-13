@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learning Roadmap | EduMate</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+  <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/906/906175.png" />
+</head>
+
+<body class="flex min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 text-gray-800">
+  <!-- SIDEBAR -->
+  <aside class="w-64 bg-white shadow-xl flex flex-col justify-between">
+    <div>
+      <div class="p-6 border-b">
+        <h1 class="text-2xl font-bold text-blue-600">EduMate</h1>
+        <p class="text-sm text-gray-500">Learn. Adapt. Predict.</p>
+      </div>
+
+      <nav class="mt-6 space-y-2 px-4">
+        <a href="index.html" class="flex items-center gap-3 p-2 rounded-lg hover:bg-blue-100 transition"><span>🏠</span> Home</a>
+        <a href="dashboard.html" class="flex items-center gap-3 p-2 rounded-lg hover:bg-blue-100 transition"><span>📊</span> Dashboard</a>
+        <a href="take-quiz.html" class="flex items-center gap-3 p-2 rounded-lg hover:bg-blue-100 transition"><span>🧠</span> Take Quiz</a>
+        <a href="learning-roadmap.html" class="flex items-center gap-3 p-2 rounded-lg bg-blue-100 font-semibold text-blue-700 transition"><span>📍</span> Learning Roadmap</a>
+        <a href="career-predictor.html" class="flex items-center gap-3 p-2 rounded-lg hover:bg-blue-100 transition"><span>📈</span> Career Predictor</a>
+        <a href="achievements.html" class="flex items-center gap-3 p-2 rounded-lg hover:bg-blue-100 transition"><span>🏆</span> Achievements</a>
+      </nav>
+    </div>
+
+    <div class="p-6 border-t">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-purple-500 flex items-center justify-center text-white font-semibold">A</div>
+        <div>
+          <h3 class="font-semibold text-gray-700">Anuj Sharma</h3>
+          <p class="text-sm text-gray-500">Student</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="flex-1 p-10 overflow-y-auto">
+    <section>
+      <h1 class="text-5xl font-extrabold bg-gradient-to-r from-blue-600 to-purple-500 bg-clip-text text-transparent">
+        Learning Roadmap
+      </h1>
+      <p class="text-gray-600 mt-3 text-lg">
+        Master the most in-demand skills. Complete courses to earn XP and unlock badges.
+      </p>
+
+      <!-- Container for all tracks -->
+      <div id="roadmapContainer" class="space-y-10 mt-10"></div>
+    </section>
+     <footer class="mt-24 border-t pt-8 text-center text-gray-600 text-base px-10">
+      <p>© 2025 EduMate. All rights reserved.</p>
+      <p class="text-sm mt-2">Made with ❤️ by Anuj Sharma</p>
+    </footer>
+  </main>
+
+  <script src="js/firebase.js"></script>
+  <script src="js/roadmap.js"></script>
+</body>
+</html>

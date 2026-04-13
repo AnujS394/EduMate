@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduMate | Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/906/906175.png" />
+</head>
+
+<body class="bg-gradient-to-br from-blue-50 to-white text-gray-800 min-h-screen font-sans flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-white shadow-lg sticky top-0 z-50 w-full py-3">
+    <div class="flex justify-between items-center px-8 max-w-7xl mx-auto">
+      <!-- Logo -->
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <img src="https://cdn-icons-png.flaticon.com/512/906/906175.png" class="w-10 h-10" alt="EduMate Logo" />
+        <h1 class="text-2xl font-extrabold text-blue-600">EduMate</h1>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex gap-6 text-sm font-semibold hidden md:flex">
+        <a href="index.html" class="hover:text-blue-600 transition">🏠 Home</a>
+        <a href="dashboard.html" class="text-blue-600 border-b-2 border-blue-600 pb-0.5">📊 Dashboard</a>
+        <a href="take-quiz.html" class="hover:text-blue-600 transition">🧠 Quiz</a>
+        <a href="learning-roadmap.html" class="hover:text-blue-600 transition">📍 Roadmap</a>
+        <a href="career-predictor.html" class="hover:text-blue-600 transition">📈 Career</a>
+        <a href="achievements.html" class="hover:text-blue-600 transition">🏆 Achievements</a>
+        <a href="chatbot.html" class="hover:text-blue-600 transition">🤖 Chat</a>
+        <a href="admin-dashboard.html" class="hover:text-blue-600 transition">👨‍🏫 Admin</a>
+      </nav>
+
+      <!-- Profile -->
+      <div class="flex items-center gap-3 cursor-pointer flex-shrink-0" onclick="window.location.href='profile.html'">
+        <div class="w-10 h-10 rounded-full bg-purple-500 flex items-center justify-center text-white font-bold text-sm">
+          A
+        </div>
+        <div class="hidden sm:block">
+          <h3 class="font-semibold text-gray-700 text-sm">Anuj</h3>
+          <p class="text-gray-500 text-xs">Student</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="flex-1 px-12 py-12">
+    <h1 class="text-6xl font-extrabold mb-4">
+      Welcome back, <span class="text-blue-600">Anuj!</span> 👋
+    </h1>
+    <p class="text-2xl text-gray-600 mb-12">Ready to continue your learning journey?</p>
+
+    <!-- ACHIEVEMENT BANNER -->
+    <div class="bg-gradient-to-r from-orange-400 to-red-500 text-white p-14 rounded-3xl shadow-2xl mb-16 flex justify-between items-center">
+      <div>
+        <h2 class="text-5xl font-extrabold flex items-center gap-4">🏆 Achievement Hunter</h2>
+        <p class="text-2xl mt-3 opacity-90">0 badges unlocked — Keep collecting!</p>
+      </div>
+      <div class="text-8xl opacity-80">🏅</div>
+    </div>
+
+    <!-- STATS GRID -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 mb-16">
+      <div class="bg-white p-10 rounded-3xl shadow-xl text-center hover:shadow-2xl transition">
+        <div class="text-5xl mb-3">🧠</div>
+        <h3 class="text-4xl font-bold">0</h3>
+        <p class="text-gray-600 text-xl">Quizzes Completed</p>
+      </div>
+      <div class="bg-white p-10 rounded-3xl shadow-xl text-center hover:shadow-2xl transition">
+        <div class="text-5xl mb-3">🎯</div>
+        <h3 class="text-4xl font-bold">0%</h3>
+        <p class="text-gray-600 text-xl">Average Score</p>
+      </div>
+      <div class="bg-white p-10 rounded-3xl shadow-xl text-center hover:shadow-2xl transition">
+        <div class="text-5xl mb-3">⚡</div>
+        <h3 class="text-4xl font-bold">0</h3>
+        <p class="text-gray-600 text-xl">XP Points</p>
+      </div>
+      <div class="bg-white p-10 rounded-3xl shadow-xl text-center hover:shadow-2xl transition">
+        <div class="text-5xl mb-3">🏅</div>
+        <h3 class="text-4xl font-bold">0</h3>
+        <p class="text-gray-600 text-xl">Badges Earned</p>
+      </div>
+      <div class="bg-white p-10 rounded-3xl shadow-xl text-center hover:shadow-2xl transition">
+        <div class="text-5xl mb-3">🔥</div>
+        <h3 class="text-4xl font-bold">0</h3>
+        <p class="text-gray-600 text-xl">Day Streak</p>
+      </div>
+    </div>
+
+    <!-- SKILL DISTRIBUTION -->
+    <section class="bg-white p-12 rounded-3xl shadow-xl mb-16">
+      <h2 class="text-4xl font-extrabold mb-6 flex items-center gap-3">🧭 Skill Distribution</h2>
+      <div class="max-w-5xl mx-auto">
+        <canvas id="skillChart" height="220"></canvas>
+      </div>
+      <p class="text-center text-gray-600 mt-8 text-xl">
+        Complete quizzes to see your skill distribution
+      </p>
+    </section>
+
+    <!-- QUICK ACTIONS & RECENT -->
+    <section class="grid md:grid-cols-2 gap-12">
+      <div class="bg-white p-12 rounded-3xl shadow-xl hover:shadow-2xl transition">
+        <h2 class="text-4xl font-bold mb-6 flex items-center gap-4">🕓 Recent Activity</h2>
+        <p class="text-xl text-gray-600">No quiz attempts yet. Take your first quiz to get started!</p>
+      </div>
+
+      <div class="bg-white p-12 rounded-3xl shadow-xl hover:shadow-2xl transition">
+        <h2 class="text-4xl font-bold mb-6 flex items-center gap-4">⚡ Quick Actions</h2>
+        <div class="space-y-5">
+          <button onclick="window.location.href='take-quiz.html'"
+            class="w-full bg-gradient-to-r from-purple-500 to-blue-600 text-white font-semibold text-2xl p-6 rounded-2xl hover:scale-105 transition">
+            Take a Quiz →
+          </button>
+          <button onclick="window.location.href='learning-roadmap.html'"
+            class="w-full border-2 border-gray-200 p-6 rounded-2xl hover:bg-gray-100 transition flex items-center justify-between text-2xl font-semibold">
+            📍 Learning Roadmap <span>→</span>
+          </button>
+          <button onclick="window.location.href='career-predictor.html'"
+            class="w-full border-2 border-gray-200 p-6 rounded-2xl hover:bg-gray-100 transition flex items-center justify-between text-2xl font-semibold">
+            📈 Career Insights <span>→</span>
+          </button>
+          <button onclick="window.location.href='achievements.html'"
+            class="w-full border-2 border-gray-200 p-6 rounded-2xl hover:bg-gray-100 transition flex items-center justify-between text-2xl font-semibold">
+            🏆 Achievements <span>→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="text-center text-gray-500 mt-20 pt-10 border-t text-xl">
+      <p>© 2025 <span class="text-blue-600 font-bold">EduMate</span>. All rights reserved. |
+         Built with ❤️ by <span class="text-blue-600 font-bold">Anuj Sharma</span></p>
+    </footer>
+  </main>
+
+  <!-- JS: Chart -->
+  <script>
+    const ctx = document.getElementById('skillChart');
+    new Chart(ctx, {
+      type: 'radar',
+      data: {
+        labels: ['Logic', 'Memory', 'Problem Solving', 'Creativity', 'Analysis'],
+        datasets: [{
+          label: 'Skill Level',
+          data: [0, 0, 0, 0, 0],
+          fill: true,
+          backgroundColor: 'rgba(59,130,246,0.2)',
+          borderColor: '#2563EB',
+          pointBackgroundColor: '#2563EB',
+          borderWidth: 3
+        }]
+      },
+      options: {
+        scales: {
+          r: {
+            beginAtZero: true,
+            max: 100,
+            grid: { color: '#E5E7EB' },
+            angleLines: { color: '#E5E7EB' },
+            pointLabels: { color: '#374151', font: { size: 18, weight: 'bold' } }
+          }
+        },
+        plugins: { legend: { display: false } }
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduMate | Register</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+</head>
+
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen flex items-center justify-center font-sans">
+
+  <div class="bg-white p-10 rounded-2xl shadow-2xl w-full max-w-md">
+    <h1 class="text-3xl font-extrabold text-center text-blue-600 mb-6">EduMate Registration</h1>
+
+    <form id="registerForm" class="space-y-5">
+      <div>
+        <label class="block text-gray-600 font-semibold mb-2">Full Name</label>
+        <input type="text" id="regName" class="w-full p-3 border rounded-lg focus:ring focus:ring-blue-200" required />
+      </div>
+
+      <div>
+        <label class="block text-gray-600 font-semibold mb-2">Email</label>
+        <input type="email" id="regEmail" class="w-full p-3 border rounded-lg focus:ring focus:ring-blue-200" required />
+      </div>
+
+      <div>
+        <label class="block text-gray-600 font-semibold mb-2">Password</label>
+        <input type="password" id="regPassword" class="w-full p-3 border rounded-lg focus:ring focus:ring-blue-200" required />
+      </div>
+
+      <div>
+        <label class="block text-gray-600 font-semibold mb-2">Course / Stream</label>
+        <input type="text" id="regCourse" class="w-full p-3 border rounded-lg focus:ring focus:ring-blue-200" />
+      </div>
+
+      <div>
+        <label class="block text-gray-600 font-semibold mb-2">Role</label>
+        <select id="regRole" class="w-full p-3 border rounded-lg focus:ring focus:ring-blue-200">
+          <option value="Student">Student</option>
+          <option value="Educator">Educator</option>
+        </select>
+      </div>
+
+      <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-xl hover:bg-blue-700 transition">
+        Register
+      </button>
+    </form>
+
+    <p class="text-center text-gray-500 mt-6">
+      Already have an account?
+      <a href="login.html" class="text-blue-600 hover:underline">Login here</a>
+    </p>
+  </div>
+
+  <script>
+    // ✅ Firebase Config (same as your user-data.html)
+    const firebaseConfig = {
+      apiKey: "AIzaSyDVuCjxVYk8rT1m7H1fY3AwXx4eG7q0vSk",
+      authDomain: "edumate-project.firebaseapp.com",
+      databaseURL: "https://edumate-project-default-rtdb.firebaseio.com",
+      projectId: "edumate-project",
+      storageBucket: "edumate-project.appspot.com",
+      messagingSenderId: "1059234821902",
+      appId: "1:1059234821902:web:a12b73f8c23b8123e7e3f1"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    const form = document.getElementById("registerForm");
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById("regName").value;
+      const email = document.getElementById("regEmail").value;
+      const password = document.getElementById("regPassword").value;
+      const course = document.getElementById("regCourse").value;
+      const role = document.getElementById("regRole").value;
+
+      // ✅ Create user in Firebase Authentication
+      auth.createUserWithEmailAndPassword(email, password)
+        .then((userCredential) => {
+          const user = userCredential.user;
+          
+          // ✅ Save user info to Realtime Database
+          db.ref("users/" + user.uid).set({
+            name: name,
+            email: email,
+            course: course,
+            role: role
+          });
+
+          alert("✅ Registration successful!");
+          form.reset();
+
+          // redirect to dashboard or profile
+          window.location.href = "dashboard.html";
+        })
+        .catch((error) => {
+          alert("❌ " + error.message);
+        });
+    });
+  </script>
+</body>
+</html>

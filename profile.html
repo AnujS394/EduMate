@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduMate | User Profile</title>
+  <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/906/906175.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+</head>
+
+<body class="bg-gray-100 text-gray-800">
+  <!-- HEADER -->
+<header class="bg-white shadow-lg fixed top-0 left-0 w-full z-50 py-3">
+  <div class="flex justify-between items-center px-8 max-w-7xl mx-auto">
+    
+    <!-- Logo Section -->
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <img src="https://cdn-icons-png.flaticon.com/512/906/906175.png" alt="EduMate Logo" class="w-10 h-10" />
+      <h1 class="text-2xl font-extrabold text-blue-600 tracking-tight">EduMate</h1>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="hidden md:flex gap-6 text-sm font-semibold text-gray-700">
+      <a href="index.html" class="hover:text-blue-600 transition">🏠 Home</a>
+      <a href="dashboard.html" class="hover:text-blue-600 transition">📊 Dashboard</a>
+      <a href="take-quiz.html" class="hover:text-blue-600 transition">🧠 Quiz</a>
+      <a href="learning-roadmap.html" class="hover:text-blue-600 transition">📍 Roadmap</a>
+      <a href="career-predictor.html" class="hover:text-blue-600 transition">📈 Career</a>
+      <a href="achievements.html" class="hover:text-blue-600 transition">🏆 Achievements</a>
+      <a href="chatbot.html" class="hover:text-blue-600 transition">🤖 Chatbot</a>
+      <a href="admin-dashboard.html" class="hover:text-blue-600 transition">👨‍🏫 Admin</a>
+    </nav>
+
+    <!-- Profile Section -->
+    <div class="flex items-center gap-3 cursor-pointer hover:opacity-90 transition flex-shrink-0" onclick="window.location.href='profile.html'">
+      <div class="w-10 h-10 rounded-full bg-gradient-to-r from-purple-500 to-blue-500 flex items-center justify-center text-white font-bold text-sm shadow-md flex-shrink-0">
+        A
+      </div>
+      <div class="text-sm leading-tight hidden sm:block">
+        <h3 class="font-semibold text-indigo-600">Anuj</h3>
+        <p class="text-gray-500 text-xs">Student</p>
+      </div>
+    </div>
+
+    <!-- Mobile Menu Button -->
+    <button id="menuToggle" class="md:hidden text-2xl text-gray-700 focus:outline-none flex-shrink-0">
+      ☰
+    </button>
+  </div>
+
+  <!-- Mobile Dropdown Menu -->
+  <div id="mobileMenu" class="md:hidden hidden flex flex-col bg-white shadow-md border-t">
+    <a href="index.html" class="px-6 py-3 text-sm hover:bg-blue-50">🏠 Home</a>
+    <a href="dashboard.html" class="px-6 py-3 text-sm hover:bg-blue-50">📊 Dashboard</a>
+    <a href="take-quiz.html" class="px-6 py-3 text-sm hover:bg-blue-50">🧠 Take Quiz</a>
+    <a href="learning-roadmap.html" class="px-6 py-3 text-sm hover:bg-blue-50">📍 Roadmap</a>
+    <a href="career-predictor.html" class="px-6 py-3 text-sm hover:bg-blue-50">📈 Career</a>
+    <a href="achievements.html" class="px-6 py-3 text-sm hover:bg-blue-50">🏆 Achievements</a>
+  </div>
+</header>
+
+<script>
+  // Mobile Menu Toggle Script
+  const toggle = document.getElementById("menuToggle");
+  const menu = document.getElementById("mobileMenu");
+  toggle.addEventListener("click", () => {
+    menu.classList.toggle("hidden");
+  });
+</script>
+
+  <!-- COVER SECTION -->
+  <section class="relative h-48 sm:h-56 lg:h-64 bg-gradient-to-r from-blue-600 via-indigo-500 to-purple-600 mt-14 sm:mt-16">
+    <img src="https://images.unsplash.com/photo-1508780709619-79562169bc64?auto=format&fit=crop&w=1500&q=80"
+      class="absolute inset-0 w-full h-full object-cover opacity-30" />
+    <div class="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1/2 flex flex-col items-center px-4">
+      <div class="relative">
+        <img id="profileAvatar" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
+          class="w-28 sm:w-32 lg:w-40 h-28 sm:h-32 lg:h-40 rounded-full border-4 border-white object-cover shadow-xl" alt="Profile Avatar" />
+        <label for="avatarUpload"
+          class="absolute bottom-2 right-2 bg-blue-600 text-white px-2 sm:px-3 py-1 sm:py-2 rounded-full cursor-pointer shadow-md hover:bg-blue-700 text-sm sm:text-base">
+          📷
+          <input type="file" id="avatarUpload" class="hidden" accept="image/*" />
+        </label>
+      </div>
+      <h2 id="displayName" class="text-2xl sm:text-3xl lg:text-4xl font-bold text-blue-600 mt-3 sm:mt-4 text-center">Anuj Sharma</h2>
+      <p id="displayRole" class="text-sm sm:text-base lg:text-lg text-blue-400 text-center">Student | AIML Enthusiast</p>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-6xl mx-auto mt-20 sm:mt-24 px-4 sm:px-6 lg:px-8 pb-12 sm:pb-20">
+    <!-- PROFILE DETAILS -->
+    <div class="bg-white shadow-lg rounded-2xl p-4 sm:p-6 lg:p-8">
+      <div class="flex flex-col lg:flex-row justify-between gap-6 lg:gap-8">
+        <div class="flex-1">
+          <h3 class="text-xl sm:text-2xl font-semibold mb-2">Personal Information</h3>
+          <p class="text-gray-600 mb-4 text-sm sm:text-base">Manage and update your personal details.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-sm sm:text-base">
+            <div><b>Email:</b> <span id="profileEmail">anuj@example.com</span></div>
+            <div><b>Location:</b> <span id="profileLocation">Kharar, Punjab</span></div>
+            <div><b>Education:</b> <span id="profileCourse">B.Tech (AIML)</span></div>
+            <div><b>Subject:</b> <span id="profileSubject">Artificial Intelligence</span></div>
+            <div class="sm:col-span-2"><b>About:</b> <span id="profileAbout">Passionate learner with a love for data science and innovation.</span></div>
+          </div>
+          <button id="editBtn"
+            class="mt-4 sm:mt-6 bg-blue-600 text-white px-6 sm:px-8 py-2 rounded-lg hover:bg-blue-700 transition text-sm sm:text-base">✏️ Edit Profile</button>
+        </div>
+
+        <!-- USER STATS -->
+        <div class="bg-gradient-to-r from-blue-50 to-indigo-100 rounded-xl p-4 sm:p-6 flex flex-col justify-center items-center shadow-inner w-full lg:w-64">
+          <h3 class="text-lg sm:text-xl font-semibold text-blue-600 mb-4">Your Stats</h3>
+          <div class="grid grid-cols-3 gap-4 sm:gap-6 text-center w-full">
+            <div>
+              <div class="text-2xl sm:text-3xl text-yellow-500">⭐</div>
+              <div id="levelStat" class="text-xl sm:text-2xl font-bold mt-1">8</div>
+              <p class="text-gray-500 text-xs sm:text-sm">Level</p>
+            </div>
+            <div>
+              <div class="text-2xl sm:text-3xl text-red-500">🔥</div>
+              <div id="streakStat" class="text-xl sm:text-2xl font-bold mt-1">12</div>
+              <p class="text-gray-500 text-xs sm:text-sm">Streak</p>
+            </div>
+            <div>
+              <div class="text-2xl sm:text-3xl text-green-500">🎯</div>
+              <div id="xpStat" class="text-xl sm:text-2xl font-bold mt-1">4800</div>
+              <p class="text-gray-500 text-xs sm:text-sm">XP</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SKILLS -->
+    <div class="bg-white mt-8 p-8 rounded-2xl shadow-lg">
+      <h3 class="text-2xl font-semibold mb-4">Skills</h3>
+      <div class="flex flex-wrap gap-3">
+        <span class="bg-blue-100 text-blue-700 px-4 py-2 rounded-full">Python</span>
+        <span class="bg-green-100 text-green-700 px-4 py-2 rounded-full">Machine Learning</span>
+        <span class="bg-purple-100 text-purple-700 px-4 py-2 rounded-full">Deep Learning</span>
+        <span class="bg-yellow-100 text-yellow-700 px-4 py-2 rounded-full">Data Visualization</span>
+      </div>
+    </div>
+
+    <!-- ACTIVITY TIMELINE -->
+    <div class="bg-white mt-8 p-8 rounded-2xl shadow-lg">
+      <h3 class="text-2xl font-semibold mb-4">Recent Activity</h3>
+      <ul class="space-y-4">
+        <li class="border-l-4 border-blue-500 pl-4">
+          <p><b>Completed Quiz:</b> “AI Fundamentals” — Scored 92%</p>
+          <p class="text-gray-500 text-sm">2 hours ago</p>
+        </li>
+        <li class="border-l-4 border-green-500 pl-4">
+          <p><b>Earned Badge:</b> “Focus Master” for 3-week streak</p>
+          <p class="text-gray-500 text-sm">1 day ago</p>
+        </li>
+        <li class="border-l-4 border-yellow-500 pl-4">
+          <p><b>Updated Learning Path:</b> Added “Neural Networks” course</p>
+          <p class="text-gray-500 text-sm">3 days ago</p>
+        </li>
+      </ul>
+    </div>
+
+    <!-- EDIT FORM -->
+    <div id="editFormContainer" class="hidden mt-8 sm:mt-10 bg-white rounded-2xl shadow-lg p-4 sm:p-6 lg:p-8">
+      <h3 class="text-xl sm:text-2xl font-semibold mb-4">Edit Profile</h3>
+      <form id="editForm" class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+        <div>
+          <label class="font-semibold text-gray-600 text-sm sm:text-base">Full Name</label>
+          <input id="nameInput" type="text" class="w-full mt-2 p-2 sm:p-3 border rounded-lg focus:ring focus:ring-blue-300 text-sm" />
+        </div>
+        <div>
+          <label class="font-semibold text-gray-600 text-sm sm:text-base">Email</label>
+          <input id="emailInput" type="email" class="w-full mt-2 p-2 sm:p-3 border rounded-lg focus:ring focus:ring-blue-300 text-sm" />
+        </div>
+        <div>
+          <label class="font-semibold text-gray-600 text-sm sm:text-base">Location</label>
+          <input id="locationInput" type="text" class="w-full mt-2 p-2 sm:p-3 border rounded-lg focus:ring focus:ring-blue-300 text-sm" />
+        </div>
+        <div>
+          <label class="font-semibold text-gray-600 text-sm sm:text-base">Course</label>
+          <input id="courseInput" type="text" class="w-full mt-2 p-2 sm:p-3 border rounded-lg focus:ring focus:ring-blue-300 text-sm" />
+        </div>
+        <div>
+          <label class="font-semibold text-gray-600 text-sm sm:text-base">Favorite Subject</label>
+          <input id="subjectInput" type="text" class="w-full mt-2 p-2 sm:p-3 border rounded-lg focus:ring focus:ring-blue-300 text-sm" />
+        </div>
+        <div class="lg:col-span-2">
+          <label class="font-semibold text-gray-600 text-sm sm:text-base">About</label>
+          <textarea id="aboutInput" rows="3" class="w-full mt-2 p-2 sm:p-3 border rounded-lg focus:ring focus:ring-blue-300 text-sm"></textarea>
+        </div>
+        <div class="lg:col-span-2 flex justify-end gap-3 sm:gap-4 mt-4">
+          <button type="button" id="saveBtn" class="bg-green-600 text-white px-4 sm:px-6 py-2 rounded-lg hover:bg-green-700 text-sm sm:text-base">Save</button>
+          <button type="button" id="cancelBtn" class="bg-gray-300 px-4 sm:px-6 py-2 rounded-lg hover:bg-gray-400 text-sm sm:text-base">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="text-center py-4 sm:py-6 text-gray-500 text-xs sm:text-sm px-4">
+    © 2025 EduMate | Crafted with ❤️ by Anuj Sharma
+  </footer>
+
+  <!-- FIREBASE BACKEND -->
+  <script>
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const storage = firebase.storage();
+    const userRef = db.ref("users/anuj");
+
+    const e = (id) => document.getElementById(id);
+
+    // Fetch Data
+    userRef.on("value", (snap) => {
+      const d = snap.val() || {};
+      e("displayName").textContent = d.name || "Anuj Sharma";
+      e("displayRole").textContent = d.role || "Student";
+      e("profileEmail").textContent = d.email || "";
+      e("profileLocation").textContent = d.location || "";
+      e("profileCourse").textContent = d.course || "";
+      e("profileSubject").textContent = d.subject || "";
+      e("profileAbout").textContent = d.about || "";
+      e("profileAvatar").src = d.avatar || "https://cdn-icons-png.flaticon.com/512/3135/3135715.png";
+      e("levelStat").textContent = d.level || "8";
+      e("streakStat").textContent = d.streak || "12";
+      e("xpStat").textContent = d.xp || "4800";
+    });
+
+    e("editBtn").addEventListener("click", () => {
+      e("editFormContainer").classList.remove("hidden");
+      e("editBtn").classList.add("hidden");
+    });
+
+    e("cancelBtn").addEventListener("click", () => {
+      e("editFormContainer").classList.add("hidden");
+      e("editBtn").classList.remove("hidden");
+    });
+
+    e("saveBtn").addEventListener("click", async () => {
+      const updated = {
+        name: e("nameInput").value,
+        email: e("emailInput").value,
+        location: e("locationInput").value,
+        course: e("courseInput").value,
+        subject: e("subjectInput").value,
+        about: e("aboutInput").value,
+        role: "Student"
+      };
+      await userRef.update(updated);
+      e("editFormContainer").classList.add("hidden");
+      e("editBtn").classList.remove("hidden");
+    });
+
+    e("avatarUpload").addEventListener("change", async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const ref = storage.ref(`avatars/${Date.now()}_${file.name}`);
+      await ref.put(file);
+      const url = await ref.getDownloadURL();
+      await userRef.update({ avatar: url });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Career Predictor | EduMate</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+</head>
+
+<body class="flex flex-col min-h-screen bg-gradient-to-br from-purple-100 via-indigo-100 to-blue-100 font-sans">
+
+  <!-- HEADER -->
+  <header class="bg-white shadow-lg sticky top-0 z-50 w-full py-3">
+    <div class="flex justify-between items-center px-8 max-w-7xl mx-auto">
+      <!-- Logo -->
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <img src="https://cdn-icons-png.flaticon.com/512/906/906175.png" class="w-10 h-10" alt="EduMate Logo" />
+        <h1 class="text-2xl font-extrabold text-blue-600">EduMate</h1>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex gap-6 text-sm font-semibold hidden md:flex">
+        <a href="index.html" class="hover:text-blue-600 transition">🏠 Home</a>
+        <a href="dashboard.html" class="hover:text-blue-600 transition">📊 Dashboard</a>
+        <a href="take-quiz.html" class="hover:text-blue-600 transition">🧠 Quiz</a>
+        <a href="learning-roadmap.html" class="hover:text-blue-600 transition">📍 Roadmap</a>
+        <a href="career-predictor.html" class="text-blue-600 border-b-2 border-blue-600 pb-0.5">📈 Career</a>
+        <a href="achievements.html" class="hover:text-blue-600 transition">🏆 Achievements</a>
+        <a href="chatbot.html" class="hover:text-blue-600 transition">🤖 Chat</a>
+        <a href="admin-dashboard.html" class="hover:text-blue-600 transition">👨‍🏫 Admin</a>
+      </nav>
+
+      <!-- Profile -->
+      <div class="flex items-center gap-3 cursor-pointer flex-shrink-0" onclick="window.location.href='profile.html'">
+        <div class="w-10 h-10 rounded-full bg-purple-500 flex items-center justify-center text-white font-bold text-sm">
+          A
+        </div>
+        <div class="hidden sm:block">
+          <h3 class="font-semibold text-gray-700 text-sm">Anuj</h3>
+          <p class="text-gray-500 text-xs">Student</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 w-full px-4 sm:px-8 lg:px-12 py-8 sm:py-12 flex flex-col gap-8 max-w-7xl mx-auto">
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-6">
+      <div>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-indigo-600">Career Predictor</h1>
+        <p class="text-gray-600 text-base sm:text-lg mt-2">
+          AI-powered career insights based on your performance
+        </p>
+      </div>
+      <button id="regenerate"
+        class="w-full sm:w-auto bg-white px-5 py-2 border border-gray-300 rounded-xl text-indigo-600 font-semibold hover:shadow-lg transition text-sm sm:text-base flex-shrink-0">
+        🔄 Regenerate
+      </button>
+    </div>
+
+    <!-- Confidence Bar -->
+    <div class="bg-gradient-to-r from-green-400 to-green-600 text-white font-semibold px-5 py-3 sm:px-6 sm:py-4 rounded-full inline-flex items-center gap-2 text-sm sm:text-base">
+      <span>⚡</span> <span id="confidence">60% AI Confidence</span>
+    </div>
+
+    <!-- Career Fit Simulator -->
+    <section class="bg-white rounded-2xl sm:rounded-3xl shadow-lg p-6 sm:p-8">
+      <h2 class="text-xl sm:text-2xl font-bold mb-4 flex items-center gap-2">
+        <span>🧠</span><span>Career Fit Simulator</span>
+      </h2>
+      <p class="text-gray-500 mb-3 text-sm sm:text-base">Simulate skill improvement:</p>
+      <input id="skillRange" type="range" min="0" max="100" value="60"
+             class="w-full accent-cyan-500 mb-3 cursor-pointer" />
+      <p class="text-gray-600 text-xs sm:text-sm">See how improving your skills affects your career fit scores</p>
+    </section>
+
+    <!-- Charts -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+      <!-- Radar Chart -->
+      <div class="bg-white p-6 sm:p-8 rounded-2xl sm:rounded-3xl shadow-lg">
+        <h3 class="text-lg sm:text-xl font-semibold mb-4 text-gray-700">Career Fit Radar</h3>
+        <canvas id="radarChart" height="280"></canvas>
+      </div>
+      <!-- Bar Chart -->
+      <div class="bg-white p-6 sm:p-8 rounded-2xl sm:rounded-3xl shadow-lg">
+        <h3 class="text-lg sm:text-xl font-semibold mb-4 text-gray-700">Top Career Matches</h3>
+        <canvas id="barChart" height="280"></canvas>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-800 mb-6">Top Career Recommendations</h2>
+      <div id="careerCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"></div>
+    </section>
+
+    <!-- Recent Activity & Quick Actions -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 mt-4">
+      <!-- Recent Activity -->
+      <div class="bg-white p-6 sm:p-8 rounded-2xl sm:rounded-3xl shadow-lg flex flex-col items-center justify-center">
+        <h2 class="text-xl sm:text-2xl font-bold mb-6 w-full text-left">Recent Activity</h2>
+        <div class="flex flex-col items-center justify-center gap-4 py-8 sm:py-12 text-gray-400">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 sm:w-16 sm:h-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 14l9-5-9-5-9 5 9 5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 14l6.16-3.422A12.083 12.083 0 0112 21.5a12.083 12.083 0 01-6.16-10.922L12 14z" />
+          </svg>
+          <p class="text-gray-500 text-center text-sm sm:text-base">No quiz attempts yet. Start your first quiz!</p>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="bg-white p-6 sm:p-8 rounded-2xl sm:rounded-3xl shadow-lg">
+        <h2 class="text-xl sm:text-2xl font-bold mb-6">Quick Actions</h2>
+        <div class="flex flex-col gap-3 sm:gap-4">
+          <button class="w-full bg-blue-600 text-white font-semibold text-base sm:text-lg p-3 sm:p-4 rounded-xl hover:bg-blue-700 transition flex items-center justify-center gap-2">
+            <span>📖</span> Start New Quiz
+          </button>
+          <button class="w-full border p-3 sm:p-4 rounded-xl hover:bg-gray-100 transition flex items-center justify-between gap-2 text-base sm:text-lg">
+            <span>📈</span> Explore Careers
+          </button>
+          <button class="w-full border p-3 sm:p-4 rounded-xl hover:bg-gray-100 transition flex items-center justify-between gap-2 text-base sm:text-lg">
+            <span>🏆</span> View Achievements
+          </button>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Career Recommendations -->
+    
+  </main>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/firebase.js"></script>
+
+  <!-- Charts Script -->
+  <script>
+    // Radar Chart: Career Fit
+    const radarCtx = document.getElementById('radarChart').getContext('2d');
+    const radarChart = new Chart(radarCtx, {
+      type: 'radar',
+      data: {
+        labels: ['Logic', 'Memory', 'Problem Solving', 'Creativity', 'Analysis'],
+        datasets: [{
+          label: 'Skill Level',
+          data: [70, 60, 80, 50, 65],
+          backgroundColor: 'rgba(59,130,246,0.2)',
+          borderColor: '#3B82F6',
+          pointBackgroundColor: '#2563EB',
+          borderWidth: 2,
+          fill: true
+        }]
+      },
+      options: {
+        scales: {
+          r: {
+            beginAtZero: true,
+            max: 100,
+            grid: { color: '#E5E7EB' },
+            angleLines: { color: '#E5E7EB' },
+            pointLabels: { color: '#6B7280', font: { size: 14 } }
+          }
+        },
+        plugins: { legend: { display: false } }
+      }
+    });
+
+    // Bar Chart: Top Career Matches
+    const barCtx = document.getElementById('barChart').getContext('2d');
+    const barChart = new Chart(barCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Data Scientist', 'Software Engineer', 'AI Researcher', 'Product Manager', 'UX Designer'],
+        datasets: [{
+          label: 'Fit Score (%)',
+          data: [85, 78, 70, 65, 60],
+          backgroundColor: ['#3B82F6','#6366F1','#8B5CF6','#EC4899','#F59E0B']
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        scales: {
+          x: { beginAtZero: true, max: 100, ticks: { stepSize: 20 } },
+          y: { ticks: { color: '#374151', font: { size: 14 } } }
+        },
+        plugins: { legend: { display: false } }
+      }
+    });
+  </script>
+
+  
+
+  <!-- Custom Logic -->
+  <script src="js/cp.js"></script>
+</body>
+</html>

@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduMate | Take Quiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+  <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/906/906175.png" />
+    <style>
+    /* 3D floating background animations */
+    @keyframes float1 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(60px, -80px) scale(1.2); }
+    }
+    @keyframes float2 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-80px, 60px) scale(1.15); }
+    }
+    @keyframes float3 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(50px, 40px) scale(1.05); }
+    }
+
+    .animate-float1 { animation: float1 8s ease-in-out infinite; }
+    .animate-float2 { animation: float2 10s ease-in-out infinite; }
+    .animate-float3 { animation: float3 12s ease-in-out infinite; }
+
+    body {
+      perspective: 1000px;
+      transform-style: preserve-3d;
+      background: linear-gradient(to bottom right, #e8f0ff, #ffffff);
+      overflow-x: hidden;
+    }
+
+    /* Hover tilt on cards */
+    .tilt:hover {
+      transform: rotateY(8deg) rotateX(4deg) scale(1.03);
+      transition: all 0.3s ease-in-out;
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-blue-50 to-white text-gray-800 min-h-screen font-sans flex flex-col">
+
+
+  <!-- 🌈 3D Animated Background -->
+  <div class="absolute inset-0 -z-10 overflow-hidden">
+    <div class="absolute top-10 left-20 w-96 h-96 bg-gradient-to-br from-blue-400 via-purple-400 to-pink-400 rounded-full blur-3xl opacity-30 animate-float1"></div>
+    <div class="absolute bottom-10 right-10 w-[30rem] h-[30rem] bg-gradient-to-br from-indigo-400 via-blue-300 to-cyan-300 rounded-full blur-3xl opacity-40 animate-float2"></div>
+    <div class="absolute top-60 right-1/3 w-80 h-80 bg-gradient-to-br from-pink-400 via-purple-500 to-indigo-400 rounded-full blur-3xl opacity-30 animate-float3"></div>
+  </div>
+  <!-- HEADER -->
+  <header class="bg-white shadow-lg fixed top-0 left-0 w-full z-50 py-3">
+    <div class="flex justify-between items-center px-8 max-w-7xl mx-auto">
+      <!-- Logo -->
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <img src="https://cdn-icons-png.flaticon.com/512/906/906175.png" class="w-10 h-10" alt="EduMate Logo" />
+        <h1 class="text-2xl font-extrabold text-blue-600">EduMate</h1>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="hidden md:flex gap-6 text-sm font-semibold">
+        <a href="index.html" class="hover:text-blue-600 transition">🏠 Home</a>
+        <a href="dashboard.html" class="hover:text-blue-600 transition">📊 Dashboard</a>
+        <a href="take-quiz.html" class="text-blue-600 border-b-4 border-blue-600 pb-1">🧠 Quiz</a>
+        <a href="learning-roadmap.html" class="hover:text-blue-600 transition">📍 Roadmap</a>
+        <a href="career-predictor.html" class="hover:text-blue-600 transition">📈 Career</a>
+        <a href="chatbot.html" class="hover:text-blue-600 transition">🤖 Chatbot</a>
+        <a href="admin-dashboard.html" class="hover:text-blue-600 transition">👨‍🏫 Admin</a>
+        <a href="achievements.html" class="hover:text-blue-600 transition">🏆 Achievements</a>
+      </nav>
+
+      <!-- Profile -->
+      <div class="flex items-center gap-3 cursor-pointer flex-shrink-0" onclick="window.location.href='profile.html'">
+        <div class="w-10 h-10 rounded-full bg-purple-500 flex items-center justify-center text-white font-bold text-sm">
+          A
+        </div>
+        <div class="text-sm hidden sm:block">
+          <h3 class="font-semibold text-gray-700">Anuj</h3>
+          <p class="text-gray-500 text-xs">Student</p>
+        </div>
+      </div>
+    </div>
+  </header>
+  <!-- MAIN -->
+  <main id="take-quiz" class="flex-1 pt-20 sm:pt-24 px-4 sm:px-6 lg:px-8 bg-white min-h-screen">
+    <div class="max-w-7xl mx-auto">
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-blue-600 mb-2 sm:mb-3">Quizzes</h1>
+      <p class="text-base sm:text-lg text-gray-500 mb-6 sm:mb-8">Choose a quiz to test your knowledge and earn XP — 12 courses included</p>
+
+      <div id="quiz-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8"></div>
+    </div>
+  </main>
+
+  <!-- FULLSCREEN QUIZ -->
+  <div id="quiz-modal" class="fixed inset-0 bg-gradient-to-br from-blue-700 via-purple-700 to-indigo-800 text-white hidden flex-col z-50">
+    <div class="flex justify-between items-center gap-3 px-4 sm:px-6 py-3 sm:py-4 bg-white/10 backdrop-blur-md flex-wrap">
+      <h2 id="quiz-title" class="text-xl sm:text-2xl font-bold">Quiz</h2>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <p id="user-label" class="text-xs sm:text-sm opacity-80">Not logged in</p>
+        <button onclick="closeQuiz()" class="bg-white text-blue-600 font-semibold px-3 sm:px-4 py-1 sm:py-2 rounded-xl hover:bg-gray-100 transition text-sm sm:text-base">Exit ✖</button>
+      </div>
+    </div>
+
+    <div id="quiz-container" class="flex-1 flex flex-col justify-center items-center px-4 sm:px-6 lg:px-16 text-center overflow-y-auto py-6 sm:py-8">
+      <div id="question-card" class="bg-white text-gray-900 rounded-2xl sm:rounded-3xl shadow-2xl p-6 sm:p-8 lg:p-12 max-w-4xl w-full transition-all">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 sm:mb-6">
+          <p id="difficulty-tag" class="px-3 sm:px-4 py-1 rounded-full text-xs sm:text-sm font-semibold bg-yellow-100 text-yellow-700">Medium</p>
+          <p id="progress" class="text-gray-600 font-medium text-xs sm:text-sm">Question 1 of 10</p>
+        </div>
+        <h3 id="question-text" class="text-lg sm:text-2xl lg:text-3xl font-bold mb-6 sm:mb-8">Loading question...</h3>
+        <div id="options" class="grid grid-cols-1 gap-2 sm:gap-4"></div>
+
+        <div class="flex flex-col sm:flex-row justify-between gap-3 sm:gap-4 mt-6 sm:mt-10">
+          <button id="prev-btn" class="bg-gray-200 text-gray-700 px-4 sm:px-6 py-2 sm:py-3 rounded-xl hover:bg-gray-300 transition text-sm sm:text-base">← Previous</button>
+          <button id="next-btn" class="bg-blue-600 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-xl hover:bg-blue-700 transition text-sm sm:text-base">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="px-4 sm:px-6 lg:px-10 py-4 sm:py-6 bg-white/10 backdrop-blur-md flex justify-center">
+      <div class="w-full max-w-3xl bg-white/30 h-3 rounded-full overflow-hidden">
+        <div id="progress-bar" class="bg-green-400 h-3 rounded-full w-0 transition-all duration-500"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div id="auth-modal" class="fixed inset-0 bg-black/40 hidden z-60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-4 sm:p-6">
+      <h3 class="text-xl sm:text-2xl font-bold mb-3 sm:mb-4">Sign in / Sign up</h3>
+      <input id="email" type="email" placeholder="Email" class="w-full p-2 sm:p-3 border rounded-lg mb-2 sm:mb-3 text-sm" />
+      <input id="password" type="password" placeholder="Password" class="w-full p-2 sm:p-3 border rounded-lg mb-3 sm:mb-4 text-sm" />
+      <div class="flex gap-2 sm:gap-3">
+        <button id="signup" class="flex-1 bg-green-600 text-white py-2 sm:py-3 rounded-lg text-sm sm:text-base">Sign up</button>
+        <button id="signin" class="flex-1 bg-blue-600 text-white py-2 sm:py-3 rounded-lg text-sm sm:text-base">Sign in</button>
+      </div>
+      <button id="auth-close" class="mt-3 sm:mt-4 text-xs sm:text-sm text-gray-500 w-full">Close</button>
+    </div>
+  </div>
+
+  <script>
+    // 🔥 FIREBASE CONFIG - Replace with your real config
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_AUTH_DOMAIN",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_STORAGE_BUCKET",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    // --- 12 QUIZZES (mix of A + B) --- each with 10 questions (for brevity)
+    const quizzes = [
+      // 1. Mathematics
+      {
+        id: "maths",
+        title: "Mathematics Fundamentals",
+        difficulty: "Hard",
+        xp: 200,
+        questions: [
+          { q: "What is 12 × 8?", options: ["80", "96", "108", "112"], answer: 1, difficulty: "Easy" },
+          { q: "Derivative of sin(x)?", options: ["cos(x)", "-cos(x)", "-sin(x)", "tan(x)"], answer: 0, difficulty: "Medium" },
+          { q: "Integrate x² dx", options: ["x³/3 + C", "x²/2 + C", "3x² + C", "x³ + C"], answer: 0, difficulty: "Hard" },
+          { q: "Value of π approx?", options: ["3.12", "3.14", "3.18", "3.16"], answer: 1, difficulty: "Easy" },
+          { q: "Least common multiple of 6 and 8?", options: ["24","48","12","18"], answer: 0, difficulty: "Easy" },
+          { q: "Solve: 2x + 3 = 11", options: ["3","4","5","6"], answer: 1, difficulty: "Easy" },
+          { q: "What is 7²?", options: ["42","49","56","63"], answer: 1, difficulty: "Easy" },
+          { q: "If f(x)=x², f'(2)=?", options: ["2","4","8","1"], answer: 1, difficulty: "Medium" },
+          { q: "Area of circle with r=2?", options: ["4π","2π","π","8π"], answer: 0, difficulty: "Medium" },
+          { q: "Which is a prime number?", options: ["15","21","17","27"], answer: 2, difficulty: "Easy" }
+        ]
+      },
+      // 2. Science
+      {
+        id: "science",
+        title: "Science Explorer",
+        difficulty: "Medium",
+        xp: 150,
+        questions: [
+          { q: "Chemical formula for water?", options: ["H2O","CO2","NaCl","O2"], answer: 0, difficulty: "Easy" },
+          { q: "Closest planet to the Sun?", options: ["Venus","Earth","Mercury","Mars"], answer: 2, difficulty: "Medium" },
+          { q: "Plants absorb which gas?", options: ["Oxygen","Carbon Dioxide","Nitrogen","Hydrogen"], answer: 1, difficulty: "Easy" },
+          { q: "Speed of light (approx)?", options: ["3×10^8 m/s","3×10^6 m/s","1.5×10^8 m/s","3×10^4 m/s"], answer: 0, difficulty: "Hard" },
+          { q: "Atomic number of Oxygen?", options: ["6","7","8","9"], answer: 2, difficulty: "Medium" },
+          { q: "State change solid → liquid is?", options: ["Sublimation","Freezing","Melting","Condensation"], answer: 2, difficulty: "Easy" },
+          { q: "Force = mass × ?", options: ["Velocity","Acceleration","Momentum","Energy"], answer: 1, difficulty: "Easy" },
+          { q: "Which organ pumps blood?", options: ["Lungs","Liver","Heart","Kidney"], answer: 2, difficulty: "Easy" },
+          { q: "Which particle is positively charged?", options: ["Electron","Proton","Neutron","Photon"], answer: 1, difficulty: "Easy" },
+          { q: "pH of pure water?", options: ["7","0","14","1"], answer: 0, difficulty: "Easy" }
+        ]
+      },
+      // 3. History
+      {
+        id: "history",
+        title: "World History",
+        difficulty: "Easy",
+        xp: 100,
+        questions: [
+          { q: "First President of the USA?", options: ["Lincoln","Washington","Jefferson","Adams"], answer: 1, difficulty: "Easy" },
+          { q: "WWII ended in which year?", options: ["1940","1945","1950","1939"], answer: 1, difficulty: "Medium" },
+          { q: "Great Wall built to protect from?", options: ["Japanese","Indians","Mongols","Russians"], answer: 2, difficulty: "Medium" },
+          { q: "Who discovered America?", options: ["Columbus","Magellan","Vasco da Gama","Cook"], answer: 0, difficulty: "Easy" },
+          { q: "Industrial Revolution began in?", options: ["USA","France","UK","China"], answer: 2, difficulty: "Medium" },
+          { q: "Renaissance started in which country?", options: ["Italy","Germany","Spain","Portugal"], answer: 0, difficulty: "Medium" },
+          { q: "The French Revolution year?", options: ["1789","1776","1812","1804"], answer: 0, difficulty: "Medium" },
+          { q: "Who was called 'Mahatma'?", options: ["Gandhi","Nehru","Patel","Ambedkar"], answer: 0, difficulty: "Easy" },
+          { q: "Which empire built the Colosseum?", options: ["Greek","Roman","Egyptian","Persian"], answer: 1, difficulty: "Medium" },
+          { q: "Who wrote 'I Have a Dream'?", options: ["Malcolm X","Martin Luther King","Rosa Parks","Obama"], answer: 1, difficulty: "Medium" }
+        ]
+      },
+      // 4. English
+      {
+        id: "english",
+        title: "English Language",
+        difficulty: "Medium",
+        xp: 120,
+        questions: [
+          { q: "Synonym of 'happy'?", options: ["Sad","Joyful","Angry","Blank"], answer: 1, difficulty: "Easy" },
+          { q: "Antonym of 'bring'?", options: ["Take","Carry","Fetch","Give"], answer: 0, difficulty: "Easy" },
+          { q: "Choose correct article: '___ apple'", options: ["A","An","The","No article"], answer: 1, difficulty: "Easy" },
+          { q: "Past tense of 'go'?", options: ["goed","went","gone","going"], answer: 1, difficulty: "Easy" },
+          { q: "Plural of 'child'?", options: ["Childs","Childes","Children","Childrens"], answer: 2, difficulty: "Easy" },
+          { q: "Which is a conjunction?", options: ["And","Run","Blue","Quick"], answer: 0, difficulty: "Easy" },
+          { q: "Select the adjective: 'A tall building'", options: ["A","tall","building","None"], answer: 1, difficulty: "Easy" },
+          { q: "Choose correct spelling", options: ["Recieve","Receive","Recive","Receeve"], answer: 1, difficulty: "Medium" },
+          { q: "Identify the verb in: 'She sings well'", options: ["She","sings","well","None"], answer: 1, difficulty: "Easy" },
+          { q: "'I have ___ book'", options: ["a","an","the","no article"], answer: 0, difficulty: "Easy" }
+        ]
+      },
+      // 5. Geography
+      {
+        id: "geography",
+        title: "Geography Basics",
+        difficulty: "Medium",
+        xp: 130,
+        questions: [
+          { q: "Largest ocean?", options: ["Atlantic","Indian","Arctic","Pacific"], answer: 3, difficulty: "Easy" },
+          { q: "Capital of France?", options: ["Paris","London","Berlin","Rome"], answer: 0, difficulty: "Easy" },
+          { q: "Longest river? (common answer)", options: ["Nile","Amazon","Yangtze","Mississippi"], answer: 0, difficulty: "Medium" },
+          { q: "Highest mountain?", options: ["K2","Everest","Kangchenjunga","Lhotse"], answer: 1, difficulty: "Medium" },
+          { q: "Which is a country?", options: ["Sahara","Amazon","Canada","Siberia"], answer: 2, difficulty: "Easy" },
+          { q: "Which continent is India in?", options: ["Africa","Asia","Europe","Australia"], answer: 1, difficulty: "Easy" },
+          { q: "Capital of Japan?", options: ["Seoul","Tokyo","Beijing","Bangkok"], answer: 1, difficulty: "Easy" },
+          { q: "Which is a desert?", options: ["Gobi","Amazon","Congo","Sundarban"], answer: 0, difficulty: "Medium" },
+          { q: "Which sea borders India to the west?", options: ["Bay of Bengal","Arabian Sea","Laccadive Sea","Andaman Sea"], answer: 1, difficulty: "Medium" },
+          { q: "Which is an island country?", options: ["Nepal","Sri Lanka","Bhutan","Afghanistan"], answer: 1, difficulty: "Easy" }
+        ]
+      },
+      // 6. Biology
+      {
+        id: "biology",
+        title: "Biology Essentials",
+        difficulty: "Medium",
+        xp: 140,
+        questions: [
+          { q: "Basic unit of life?", options: ["Atom","Cell","Molecule","Organ"], answer: 1, difficulty: "Easy" },
+          { q: "Which organ does photosynthesis?", options: ["Root","Leaf","Stem","Flower"], answer: 1, difficulty: "Easy" },
+          { q: "Human DNA shaped like?", options: ["Circle","Helix","Line","Sheet"], answer: 1, difficulty: "Medium" },
+          { q: "Which blood cells fight infection?", options: ["RBC","WBC","Platelets","Plasma"], answer: 1, difficulty: "Easy" },
+          { q: "Which is a mammal?", options: ["Shark","Dolphin","Crocodile","Frog"], answer: 1, difficulty: "Easy" },
+          { q: "Plants store food as?", options: ["Glucose","Starch","Protein","Fat"], answer: 1, difficulty: "Medium" },
+          { q: "Organ for respiration?", options: ["Heart","Lungs","Kidney","Liver"], answer: 1, difficulty: "Easy" },
+          { q: "Which system controls hormones?", options: ["Digestive","Endocrine","Respiratory","Circulatory"], answer: 1, difficulty: "Medium" },
+          { q: "Which is a producer in food chain?", options: ["Lion","Grass","Cow","Eagle"], answer: 1, difficulty: "Easy" },
+          { q: "Which vitamin is produced by sunlight?", options: ["C","A","D","K"], answer: 2, difficulty: "Medium" }
+        ]
+      },
+      // 7. Aptitude
+      {
+        id: "aptitude",
+        title: "Aptitude & Reasoning",
+        difficulty: "Medium",
+        xp: 150,
+        questions: [
+          { q: "If 5x=20, x=?", options: ["2","3","4","5"], answer: 2, difficulty: "Easy" },
+          { q: "Find next: 2,4,8,16,?", options: ["18","24","32","34"], answer: 2, difficulty: "Easy" },
+          { q: "If train speed 60 km/h, distance in 2h?", options: ["60","90","120","30"], answer: 2, difficulty: "Easy" },
+          { q: "Cube of 3?", options: ["6","9","27","18"], answer: 2, difficulty: "Easy" },
+          { q: "Which is an even prime?", options: ["1","2","3","5"], answer: 1, difficulty: "Easy" },
+          { q: "If A>B and B>C then?", options: ["A>C","A<C","B>A","C>A"], answer: 0, difficulty: "Medium" },
+          { q: "Binary of 5?", options: ["101","111","100","110"], answer: 0, difficulty: "Medium" },
+          { q: "LCM of 3 and 4?", options: ["12","7","1","24"], answer: 0, difficulty: "Easy" },
+          { q: "Square root of 81?", options: ["8","9","7","6"], answer: 1, difficulty: "Easy" },
+          { q: "If angle a is 90°, it's?", options: ["Acute","Obtuse","Right","Straight"], answer: 2, difficulty: "Easy" }
+        ]
+      },
+      // 8. Computer Science
+      {
+        id: "comp-sci",
+        title: "Computer Science Basics",
+        difficulty: "Medium",
+        xp: 150,
+        questions: [
+          { q: "CPU stands for?", options: ["Central Power Unit","Central Processing Unit","Control Processing Unit","Central Program Unit"], answer: 1, difficulty: "Easy" },
+          { q: "Binary system uses base?", options: ["8","10","2","4"], answer: 2, difficulty: "Easy" },
+          { q: "HTML is used for?", options: ["Designing","Structuring web pages","Programming","Encryption"], answer: 1, difficulty: "Medium" },
+          { q: "Which is a backend language?", options: ["HTML","CSS","Python","Figma"], answer: 2, difficulty: "Hard" },
+          { q: "What is RAM?", options: ["Storage","Memory","CPU","GPU"], answer: 1, difficulty: "Medium" },
+          { q: "OS stands for?", options: ["Open Source","Operating System","Output System","Optional Service"], answer: 1, difficulty: "Easy" },
+          { q: "Which is not a programming language?", options: ["Java","Python","HTML","C++"], answer: 2, difficulty: "Easy" },
+          { q: "Which stores data permanently?", options: ["RAM","ROM","Cache","Register"], answer: 1, difficulty: "Medium" },
+          { q: "What does GUI stand for?", options: ["Graphical User Interface","General User Input","Graph Unit Input","Global UI"], answer: 0, difficulty: "Medium" },
+          { q: "IP address identifies a?", options: ["Person","Device on network","File","Process"], answer: 1, difficulty: "Medium" }
+        ]
+      },
+      // 9. Web Dev (HTML/CSS/JS)
+      {
+        id: "webdev",
+        title: "Web Development Basics",
+        difficulty: "Medium",
+        xp: 180,
+        questions: [
+          { q: "HTML stands for?", options: ["HyperText Markup Language","Hyper Transfer Markup Language","HighText Markup Language","HyperText Making Language"], answer: 0, difficulty: "Easy" },
+          { q: "CSS is used for?", options: ["Structure","Styling","Programming","Database"], answer: 1, difficulty: "Easy" },
+          { q: "JS stands for?", options: ["JavaServer","JavaScript","JustScript","JScript"], answer: 1, difficulty: "Easy" },
+          { q: "Which tag links CSS?", options: ["<script>","<link>","<style>","<css>"], answer: 1, difficulty: "Medium" },
+          { q: "Which property changes text color?", options: ["bg","color","font","text"], answer: 1, difficulty: "Easy" },
+          { q: "Which JS method logs to console?", options: ["print()","console.log()","echo()","log()"], answer: 1, difficulty: "Easy" },
+          { q: "Select block-level tag", options: ["span","div","a","img"], answer: 1, difficulty: "Medium" },
+          { q: "How to include JS file?", options: ["<link>","<script src=...>","<style>","<import>"], answer: 1, difficulty: "Medium" },
+          { q: "Which selector is id in CSS?", options: [".","#","*","~"], answer: 1, difficulty: "Easy" },
+          { q: "Default display of <img> is?", options: ["block","inline","inline-block","none"], answer: 2, difficulty: "Medium" }
+        ]
+      },
+      // 10. Python
+      {
+        id: "python",
+        title: "Python Programming",
+        difficulty: "Medium",
+        xp: 170,
+        questions: [
+          { q: "Which symbol starts a comment?", options: ["//","#","/*","--"], answer: 1, difficulty: "Easy" },
+          { q: "Print function in Python?", options: ["echo()","console.log()","print()","printf()"], answer: 2, difficulty: "Easy" },
+          { q: "List declaration uses?", options: ["()","[]","{}","<>"], answer: 1, difficulty: "Easy" },
+          { q: "Which is mutable?", options: ["tuple","list","string","int"], answer: 1, difficulty: "Medium" },
+          { q: "Loop to iterate list is?", options: ["for","foreach","repeat","loop"], answer: 0, difficulty: "Easy" },
+          { q: "Function defined by?", options: ["func","def","function","fn"], answer: 1, difficulty: "Easy" },
+          { q: "Which keyword exits loop?", options: ["stop","break","exit","return"], answer: 1, difficulty: "Medium" },
+          { q: "File extension for python?", options: [".py",".js",".java",".c"], answer: 0, difficulty: "Easy" },
+          { q: "Which data type holds key-value?", options: ["list","tuple","dict","set"], answer: 2, difficulty: "Medium" },
+          { q: "PEP stands for?", options: ["Python Enhancement Proposal","Program Extended Plan","Python Effort Plan","Protocol Enhancement Proposal"], answer: 0, difficulty: "Hard" }
+        ]
+      },
+      // 11. AI Basics
+      {
+        id: "ai",
+        title: "AI & ML Basics",
+        difficulty: "Hard",
+        xp: 200,
+        questions: [
+          { q: "AI stands for?", options: ["Automatic Intelligence","Artificial Intelligence","Augmented Intelligence","Applied Intelligence"], answer: 1, difficulty: "Easy" },
+          { q: "Supervised learning uses?", options: ["Labeled data","Unlabeled data","No data","Human feedback only"], answer: 0, difficulty: "Medium" },
+          { q: "Which is a ML algorithm?", options: ["Linear Regression","React","HTML","CSS"], answer: 0, difficulty: "Medium" },
+          { q: "Loss function measures?", options: ["Accuracy","Error","Speed","Memory"], answer: 1, difficulty: "Medium" },
+          { q: "Neural networks are inspired by?", options: ["Biology","Physics","Chemistry","Math"], answer: 0, difficulty: "Medium" },
+          { q: "Overfitting means?", options: ["Good generalization","Poor generalization","Faster training","No training"], answer: 1, difficulty: "Hard" },
+          { q: "Which library for ML in Python?", options: ["TensorFlow","Tailwind","Bootstrap","Figma"], answer: 0, difficulty: "Medium" },
+          { q: "Training dataset purpose?", options: ["Test models","Train models","Deploy models","Monitor models"], answer: 1, difficulty: "Easy" },
+          { q: "Which is unsupervised?", options: ["K-Means","Linear Regression","Logistic Regression","SVM"], answer: 0, difficulty: "Medium" },
+          { q: "What is feature in ML?", options: ["Hyperparameter","Input variable","Model type","Loss"], answer: 1, difficulty: "Medium" }
+        ]
+      },
+      // 12. Cybersecurity
+      {
+        id: "cyber",
+        title: "Cybersecurity Intro",
+        difficulty: "Hard",
+        xp: 200,
+        questions: [
+          { q: "Which is a malware?", options: ["Antivirus","Worm","Firewall","Proxy"], answer: 1, difficulty: "Easy" },
+          { q: "Phishing targets?", options: ["Physical theft","Social engineering","Hardware","None"], answer: 1, difficulty: "Medium" },
+          { q: "Which protocol is secure web?", options: ["HTTP","FTP","HTTPS","TCP"], answer: 2, difficulty: "Easy" },
+          { q: "What is 2FA?", options: ["Two-factor authentication","Two file access","Two free attempts","Two fail attempts"], answer: 0, difficulty: "Easy" },
+          { q: "Strong password includes?", options: ["Only letters","Numbers only","Mix chars & symbols","Only words"], answer: 2, difficulty: "Medium" },
+          { q: "Which is a firewall?", options: ["Security device","Software","Both","None"], answer: 2, difficulty: "Medium" },
+          { q: "Which encrypts data?", options: ["Hashing","Encryption","None","Both"], answer: 1, difficulty: "Medium" },
+          { q: "Social engineering is?", options: ["Tech attack","Human manipulation","Hardware hack","Software bug"], answer: 1, difficulty: "Medium" },
+          { q: "VPN stands for?", options: ["Virtual Private Network","Very Private Network","Verified Protected Network","Virtual Public Network"], answer: 0, difficulty: "Easy" },
+          { q: "Which is a vulnerability?", options: ["Patch","Exploit","Firewall","Update"], answer: 1, difficulty: "Hard" }
+        ]
+      }
+    ];
+
+    // --- UI selections ---
+    const quizList = document.getElementById("quiz-list");
+    const modal = document.getElementById("quiz-modal");
+    const questionText = document.getElementById("question-text");
+    const optionsDiv = document.getElementById("options");
+    const progress = document.getElementById("progress");
+    const difficultyTag = document.getElementById("difficulty-tag");
+    const progressBar = document.getElementById("progress-bar");
+    const quizTitle = document.getElementById("quiz-title");
+    const userLabel = document.getElementById("user-label");
+
+    // Render larger quiz cards
+    quizzes.forEach(quiz => {
+      const card = document.createElement("div");
+      card.className = "bg-gradient-to-br from-purple-500 to-blue-500 text-white p-10 rounded-3xl shadow-2xl hover:scale-105 transform transition cursor-pointer min-h-[220px] flex flex-col justify-between";
+      card.innerHTML = `
+        <div>
+          <h3 class="text-2xl md:text-3xl font-bold mb-2">${quiz.title}</h3>
+          <p class="text-white/90 mb-4">Difficulty: <span class="font-semibold">${quiz.difficulty}</span></p>
+        </div>
+        <div class="flex items-center justify-between w-full">
+          <p class="text-sm opacity-90">${quiz.questions.length} Questions</p>
+          <p class="text-sm font-bold">${quiz.xp} XP</p>
+        </div>`;
+      card.onclick = () => startQuiz(quiz);
+      quizList.appendChild(card);
+    });
+
+    let currentQuiz = null;
+    let currentQuestion = 0;
+    let score = 0;
+
+    function startQuiz(quiz) {
+      currentQuiz = quiz;
+      currentQuestion = 0;
+      score = 0;
+      modal.classList.remove("hidden");
+      quizTitle.textContent = quiz.title;
+      updateUserLabel();
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = currentQuiz.questions[currentQuestion];
+      questionText.textContent = q.q;
+      difficultyTag.textContent = q.difficulty;
+      difficultyTag.className = "px-4 py-1 rounded-full text-sm font-semibold " +
+        (q.difficulty === "Easy" ? "bg-green-100 text-green-700" :
+        q.difficulty === "Medium" ? "bg-yellow-100 text-yellow-700" :
+        "bg-red-100 text-red-700");
+      progress.textContent = `Question ${currentQuestion + 1} of ${currentQuiz.questions.length}`;
+      progressBar.style.width = ((currentQuestion + 1) / currentQuiz.questions.length) * 100 + "%";
+
+      optionsDiv.innerHTML = "";
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = opt;
+        btn.className = "bg-blue-50 hover:bg-blue-100 text-gray-800 py-4 px-6 rounded-xl text-lg font-medium border border-blue-200 w-full transition text-left";
+        btn.onclick = () => selectAnswer(i);
+        optionsDiv.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(selected) {
+      const correct = currentQuiz.questions[currentQuestion].answer;
+      if (selected === correct) score++;
+      // brief feedback - color chosen option (non-blocking)
+      const buttons = Array.from(optionsDiv.children);
+      buttons.forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === correct) b.classList.add('ring-2','ring-green-400');
+        if (idx === selected && idx !== correct) b.classList.add('line-through','opacity-70');
+      });
+
+      setTimeout(() => {
+        if (currentQuestion < currentQuiz.questions.length - 1) {
+          currentQuestion++;
+          showQuestion();
+        } else {
+          finishQuiz();
+        }
+      }, 700);
+    }
+
+    function finishQuiz() {
+      optionsDiv.innerHTML = "";
+      questionText.innerHTML = `🎉 You scored <b>${score}</b> / ${currentQuiz.questions.length}!`;
+      difficultyTag.textContent = "Completed";
+      progress.textContent = "Quiz Finished";
+      progressBar.style.width = "100%";
+
+      // Save result to Firestore if user logged in
+      const user = auth.currentUser;
+      const payload = {
+        quizId: currentQuiz.id,
+        quizTitle: currentQuiz.title,
+        score: score,
+        total: currentQuiz.questions.length,
+        xp: currentQuiz.xp,
+        timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+        userId: user ? user.uid : null,
+        userEmail: user ? user.email : null
+      };
+
+      db.collection('results').add(payload).then(() => {
+        console.log('Result saved');
+      }).catch(e => console.error('Save failed', e));
+    }
+
+    function closeQuiz() {
+      modal.classList.add("hidden");
+    }
+
+    document.getElementById("prev-btn").onclick = () => {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        showQuestion();
+      }
+    };
+
+    document.getElementById("next-btn").onclick = () => {
+      if (currentQuestion < currentQuiz.questions.length - 1) {
+        currentQuestion++;
+        showQuestion();
+      }
+    };
+
+    // --- Auth UI ---
+    const loginBtn = document.getElementById('login-btn');
+    const authModal = document.getElementById('auth-modal');
+    const authClose = document.getElementById('auth-close');
+    const signupBtn = document.getElementById('signup');
+    const signinBtn = document.getElementById('signin');
+
+    loginBtn.onclick = () => authModal.classList.remove('hidden');
+    authClose.onclick = () => authModal.classList.add('hidden');
+
+    signupBtn.onclick = () => {
+      const email = document.getElementById('email').value;
+      const pass = document.getElementById('password').value;
+      auth.createUserWithEmailAndPassword(email, pass).then(cred => {
+        authModal.classList.add('hidden');
+        updateUserArea();
+      }).catch(err => alert(err.message));
+    };
+
+    signinBtn.onclick = () => {
+      const email = document.getElementById('email').value;
+      const pass = document.getElementById('password').value;
+      auth.signInWithEmailAndPassword(email, pass).then(() => {
+        authModal.classList.add('hidden');
+        updateUserArea();
+      }).catch(err => alert(err.message));
+    };
+
+    function updateUserArea() {
+      const area = document.getElementById('auth-area');
+      area.innerHTML = '';
+      const user = auth.currentUser;
+      if (user) {
+        const avatar = document.createElement('div');
+        avatar.className = 'w-10 h-10 rounded-full bg-purple-500 flex items-center justify-center text-white font-bold text-lg';
+        avatar.textContent = (user.email || 'U').charAt(0).toUpperCase();
+        const info = document.createElement('div');
+        info.className = 'hidden sm:block';
+        info.innerHTML = `<h3 class="font-semibold text-gray-700 text-base">${user.email}</h3><p class="text-sm text-gray-500">Student</p>`;
+        const logout = document.createElement('button');
+        logout.className = 'ml-4 bg-red-500 text-white px-3 py-2 rounded-lg';
+        logout.textContent = 'Logout';
+        logout.onclick = () => auth.signOut().then(() => updateUserArea());
+        area.appendChild(avatar);
+        area.appendChild(info);
+        area.appendChild(logout);
+      } else {
+        const btn = document.createElement('button');
+        btn.id = 'login-btn-2';
+        btn.className = 'bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition';
+        btn.textContent = 'Login';
+        btn.onclick = () => authModal.classList.remove('hidden');
+        area.appendChild(btn);
+      }
+    }
+
+    auth.onAuthStateChanged(() => updateUserArea());
+
+    function updateUserLabel() {
+      const user = auth.currentUser;
+      userLabel.textContent = user ? user.email : 'Not logged in';
+    }
+
+    
+
+  </script>
+</body>
+</html>

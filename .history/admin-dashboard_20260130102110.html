@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* Remove default body margin */
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top left, #f3f4f6, #e5e7eb);
+      min-height: 100vh;
+      font-family: sans-serif;
+    }
+  </style>
+</head>
+
+<body class="text-gray-800">
+  <!-- Header -->
+  <header class="bg-white shadow-lg fixed top-0 left-0 w-full z-50 py-3">
+    <div class="flex justify-between items-center px-8 max-w-7xl mx-auto">
+      <!-- Logo -->
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <img src="https://cdn-icons-png.flaticon.com/512/906/906175.png" class="w-10 h-10" alt="EduMate Logo" />
+        <h1 class="text-2xl font-extrabold text-blue-600">EduMate</h1>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex gap-6 text-sm font-semibold hidden md:flex">
+        <a href="index.html" class="hover:text-blue-600 transition">🏠 Home</a>
+        <a href="dashboard.html" class="hover:text-blue-600 transition">📊 Dashboard</a>
+        <a href="take-quiz.html" class="hover:text-blue-600 transition">🧠 Quiz</a>
+        <a href="learning-roadmap.html" class="hover:text-blue-600 transition">📍 Roadmap</a>
+        <a href="career-predictor.html" class="hover:text-blue-600 transition">📈 Career</a>
+        <a href="achievements.html" class="hover:text-blue-600 transition">🏆 Achievements</a>
+        <a href="chatbot.html" class="hover:text-blue-600 transition">🤖 Chat</a>
+        <a href="admin-dashboard.html" class="text-blue-600 border-b-2 border-blue-600 pb-0.5">👨‍🏫 Admin</a>
+      </nav>
+
+      <!-- Profile -->
+      <div class="flex items-center gap-3 cursor-pointer flex-shrink-0" onclick="window.location.href='profile.html'">
+        <div class="hidden sm:block">
+          <h3 class="font-semibold text-gray-700 text-sm">Admin</h3>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Stats Section -->
+  <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 p-6 mt-24">
+    <div class="bg-white rounded-2xl shadow p-5 flex items-center justify-between">
+      <div>
+        <p class="text-sm text-gray-500">Total Users</p>
+        <h2 id="userCount" class="text-3xl font-bold">0</h2>
+      </div>
+      <i data-lucide="users" class="text-indigo-500 w-8 h-8"></i>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow p-5 flex items-center justify-between">
+      <div>
+        <p class="text-sm text-gray-500">Total Quizzes</p>
+        <h2 id="quizCount" class="text-3xl font-bold">0</h2>
+      </div>
+      <i data-lucide="book-open" class="text-blue-500 w-8 h-8"></i>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow p-5 flex items-center justify-between">
+      <div>
+        <p class="text-sm text-gray-500">Total Attempts</p>
+        <h2 id="attemptCount" class="text-3xl font-bold">0</h2>
+      </div>
+      <i data-lucide="bar-chart-2" class="text-green-500 w-8 h-8"></i>
+    </div>
+  </section>
+
+  <!-- Charts Section -->
+  <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 px-6 pb-10">
+    <div class="bg-white p-6 rounded-2xl shadow">
+      <h3 class="text-lg font-semibold mb-3 flex items-center gap-2">
+        <i data-lucide="activity"></i> User Activity
+      </h3>
+      <canvas id="activityChart" height="140"></canvas>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl shadow">
+      <h3 class="text-lg font-semibold mb-3 flex items-center gap-2">
+        <i data-lucide="pie-chart"></i> Quiz Performance
+      </h3>
+      <canvas id="performanceChart" height="140"></canvas>
+    </div>
+  </section>
+
+  <script>
+    lucide.createIcons();
+
+    // --- CONFIG: change this to your API endpoint or Firebase call ---
+    const API_URL = ""; // Example: "https://your-backend.com/api/stats"
+
+    async function loadDashboardData() {
+      let data;
+      try {
+        if (API_URL) {
+          const res = await fetch(API_URL);
+          data = await res.json();
+        } else {
+          // Mock Data (if API not set)
+          data = {
+            users: 520,
+            quizzes: 24,
+            attempts: 1300,
+            recentActivity: [
+              { label: "Mon", value: 120 },
+              { label: "Tue", value: 240 },
+              { label: "Wed", value: 180 },
+              { label: "Thu", value: 300 },
+              { label: "Fri", value: 220 },
+              { label: "Sat", value: 350 },
+              { label: "Sun", value: 270 }
+            ],
+            quizPerformance: [
+              { quiz: "Math", score: 85 },
+              { quiz: "Science", score: 72 },
+              { quiz: "English", score: 90 },
+              { quiz: "History", score: 60 },
+              { quiz: "Geography", score: 78 }
+            ]
+          };
+        }
+
+        updateDashboard(data);
+      } catch (err) {
+        console.error("Error loading data:", err);
+      }
+    }
+
+    function updateDashboard(data) {
+      document.getElementById("userCount").textContent = data.users;
+      document.getElementById("quizCount").textContent = data.quizzes;
+      document.getElementById("attemptCount").textContent = data.attempts;
+
+      renderCharts(data);
+    }
+
+    function renderCharts(data) {
+      const ctx1 = document.getElementById("activityChart").getContext("2d");
+      new Chart(ctx1, {
+        type: "line",
+        data: {
+          labels: data.recentActivity.map(a => a.label),
+          datasets: [{
+            label: "Active Users",
+            data: data.recentActivity.map(a => a.value),
+            borderWidth: 3,
+            borderColor: "#4f46e5",
+            backgroundColor: "rgba(99,102,241,0.15)",
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+      });
+
+      const ctx2 = document.getElementById("performanceChart").getContext("2d");
+      new Chart(ctx2, {
+        type: "bar",
+        data: {
+          labels: data.quizPerformance.map(q => q.quiz),
+          datasets: [{
+            label: "Average Score",
+            data: data.quizPerformance.map(q => q.score),
+            backgroundColor: "#60a5fa",
+            borderRadius: 8
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+      });
+    }
+
+    loadDashboardData();
+  </script>
+</body>
+</html>

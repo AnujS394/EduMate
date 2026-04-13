@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduMate AI Chatbot</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Scrollbar styling */
+    .scrollbar::-webkit-scrollbar { width: 6px; }
+    .scrollbar::-webkit-scrollbar-thumb { background-color: rgba(107, 114, 128, 0.5); border-radius: 3px; }
+  </style>
+</head>
+<body class="bg-gray-100 font-sans">
+<header class="bg-white shadow-lg sticky top-0 z-50 w-full py-3">
+    <div class="flex justify-between items-center px-8 max-w-7xl mx-auto">
+      <!-- Logo -->
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <img src="https://cdn-icons-png.flaticon.com/512/906/906175.png" class="w-10 h-10" alt="EduMate Logo" />
+        <h1 class="text-2xl font-extrabold text-blue-600">EduMate</h1>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="hidden md:flex gap-6 text-sm font-semibold">
+        <a href="index.html" class="hover:text-blue-600 transition">🏠 Home</a>
+        <a href="dashboard.html" class="hover:text-blue-600 transition">📊 Dashboard</a>
+        <a href="take-quiz.html" class="hover:text-blue-600 transition">🧠 Take Quiz</a>
+        <a href="learning-roadmap.html" class="hover:text-blue-600 transition">📍 Roadmap</a>
+        <a href="career-predictor.html" class="hover:text-blue-600 transition">📈 Career</a>
+        <a href="achievements.html" class="hover:text-blue-600 transition">🏆 Achievements</a>
+        <a href="chatbot.html" class="text-blue-600 border-b-4 border-blue-600 pb-1">🤖 Chatbot</a>
+        <a href="admin-dashboard.html" class="hover:text-blue-600 transition">👨‍🏫 Admin</a>
+      </nav>
+
+      <!-- Profile -->
+      <div class="flex items-center gap-3 cursor-pointer flex-shrink-0" onclick="window.location.href='profile.html'">
+        <div class="w-10 h-10 rounded-full bg-purple-500 flex items-center justify-center text-white font-bold text-sm">
+          A
+        </div>
+        <div class="text-sm hidden sm:block">
+          <h3 class="font-semibold text-gray-700">Anuj</h3>
+          <p class="text-gray-500 text-xs">Student</p>
+        </div>
+      </div>
+    </div>
+  </header>
+  <div class="min-h-screen px-4 sm:px-8 lg:px-12 py-8 sm:py-12 flex items-center justify-center">
+    <div class="w-full max-w-4xl shadow-2xl bg-white rounded-2xl sm:rounded-3xl overflow-hidden">
+      <!-- Header -->
+      <div class="border-b bg-gradient-to-r from-blue-500 to-purple-600 text-white p-4 sm:p-6">
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white flex items-center justify-center flex-shrink-0">
+              🤖
+            </div>
+            <div class="min-w-0">
+              <h1 class="text-lg sm:text-2xl font-semibold">AI Learning Assistant</h1>
+              <p class="text-white/90 text-xs sm:text-sm">Ask me anything about learning, studying, or career advice</p>
+            </div>
+          </div>
+          <button id="stopSpeech" class="text-white hover:bg-white/20 p-2 rounded hidden flex-shrink-0">🔊</button>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div id="messages" class="h-[400px] sm:h-[500px] overflow-y-auto scrollbar p-4 sm:p-6 space-y-4 bg-gray-50 flex flex-col">
+        <div class="flex gap-3 justify-start">
+          <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center flex-shrink-0 text-sm">
+            🤖
+          </div>
+          <div class="max-w-[70%] p-3 sm:p-4 rounded-2xl bg-gray-100 text-gray-900 text-sm sm:text-base">
+            Hi! I'm your AI learning assistant. Ask me anything about your studies, career advice, or how to use EduMate!
+          </div>
+        </div>
+      </div>
+
+      <!-- Input -->
+      <form id="chatForm" class="border-t p-3 sm:p-4 bg-gray-50 flex gap-2 sm:gap-3">
+        <input id="chatInput" type="text" placeholder="Type your question..." class="flex-1 text-sm sm:text-base px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"/>
+        <button type="button" id="micBtn" class="w-10 h-10 sm:w-12 sm:h-12 bg-gray-200 rounded-lg flex items-center justify-center text-gray-600 hover:bg-gray-300 flex-shrink-0">🎤</button>
+        <button type="submit" class="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center text-white hover:opacity-90 flex-shrink-0">➡️</button>
+      </form>
+      <p id="listeningText" class="text-center text-blue-600 text-xs sm:text-sm mt-2 hidden animate-pulse">Listening... Speak now</p>
+    </div>
+  </div>
+
+<script>
+  const messagesContainer = document.getElementById('messages');
+  const chatForm = document.getElementById('chatForm');
+  const chatInput = document.getElementById('chatInput');
+  const micBtn = document.getElementById('micBtn');
+  const listeningText = document.getElementById('listeningText');
+  const stopSpeechBtn = document.getElementById('stopSpeech');
+
+  let isListening = false;
+  let recognition;
+
+  // Initialize Speech Recognition
+  if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+    const SpeechRecognition = window.webkitSpeechRecognition || window.SpeechRecognition;
+    recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      chatInput.value = transcript;
+      toggleListening(false);
+    };
+
+    recognition.onerror = () => toggleListening(false);
+    recognition.onend = () => toggleListening(false);
+  }
+
+  function toggleListening(state) {
+    isListening = state !== undefined ? state : !isListening;
+    if(isListening) {
+      recognition.start();
+      listeningText.classList.remove('hidden');
+    } else {
+      recognition.stop();
+      listeningText.classList.add('hidden');
+    }
+  }
+
+  micBtn.addEventListener('click', () => {
+    if(!recognition) {
+      alert('Speech recognition not supported in your browser');
+      return;
+    }
+    toggleListening();
+  });
+
+  // Text-to-speech
+  function speak(text) {
+    if('speechSynthesis' in window) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.onstart = () => stopSpeechBtn.classList.remove('hidden');
+      utterance.onend = () => stopSpeechBtn.classList.add('hidden');
+      window.speechSynthesis.speak(utterance);
+    }
+  }
+
+  stopSpeechBtn.addEventListener('click', () => {
+    if('speechSynthesis' in window) window.speechSynthesis.cancel();
+  });
+
+  // Append message
+  function appendMessage(role, content) {
+    const div = document.createElement('div');
+    div.className = `flex gap-3 ${role==='user'?'justify-end':'justify-start'}`;
+    const inner = document.createElement('div');
+    inner.className = `max-w-[70%] p-4 rounded-2xl ${role==='user'?'bg-gradient-to-r from-blue-600 to-purple-600 text-white':'bg-gray-100 text-gray-900'}`;
+    inner.textContent = content;
+
+    if(role==='assistant') {
+      const avatar = document.createElement('div');
+      avatar.className = "w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center flex-shrink-0";
+      avatar.textContent = '🤖';
+      div.appendChild(avatar);
+      div.appendChild(inner);
+    } else {
+      div.appendChild(inner);
+      const avatar = document.createElement('div');
+      avatar.className = "w-10 h-10 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center flex-shrink-0";
+      avatar.textContent = '🧑';
+      div.appendChild(avatar);
+    }
+
+    messagesContainer.appendChild(div);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+  }
+
+  // Fake AI Response
+  function getAIResponse(userMessage) {
+    const responses = [
+      "That's interesting! Keep going and you'll master it.",
+      "Great question! Make sure to review your notes daily.",
+      "I recommend practicing examples for better understanding.",
+      "Keep asking questions! Curiosity is the key to learning."
+    ];
+    return responses[Math.floor(Math.random()*responses.length)];
+  }
+
+  chatForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const userMsg = chatInput.value.trim();
+    if(!userMsg) return;
+
+    appendMessage('user', userMsg);
+    chatInput.value = '';
+
+    setTimeout(() => {
+      const botReply = getAIResponse(userMsg);
+      appendMessage('assistant', botReply);
+      speak(botReply);
+    }, 700);
+  });
+
+</script>
+</body>
+</html>

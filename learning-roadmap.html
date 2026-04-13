@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EduMate | Learning Roadmap</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    /* --- Enhanced 3D Background Canvas --- */
+    #bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-r from-blue-100 via-cyan-100 to-purple-100 min-h-screen relative overflow-auto">
+
+  <!-- 3D Background -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- HEADER -->
+  <header class="bg-white/80 backdrop-blur-md shadow-xl fixed top-0 left-0 w-full z-50 py-3 border-b border-blue-200">
+    <div class="flex justify-between items-center px-8 max-w-7xl mx-auto">
+      <!-- Logo -->
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <img src="https://cdn-icons-png.flaticon.com/512/906/906175.png" class="w-10 h-10" alt="EduMate Logo" />
+        <h1 class="text-2xl font-extrabold text-blue-600">EduMate</h1>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="hidden md:flex gap-6 text-sm font-semibold">
+        <a href="index.html" class="hover:text-blue-600 transition">🏠 Home</a>
+        <a href="dashboard.html" class="hover:text-blue-600 transition">📊 Dashboard</a>
+        <a href="take-quiz.html" class="hover:text-blue-600 transition">🧠 Quiz</a>
+        <a href="learning-roadmap.html" class="text-blue-600 border-b-4 border-blue-600 pb-1">📍 Roadmap</a>
+        <a href="career-predictor.html" class="hover:text-blue-600 transition">📈 Career</a>
+        <a href="achievements.html" class="hover:text-blue-600 transition">🏆 Achievements</a>
+        <a href="chatbot.html" class="hover:text-blue-600 transition">🤖 Chatbot</a>
+        <a href="admin-dashboard.html" class="hover:text-blue-600 transition">👨‍🏫 Admin</a>
+      </nav>
+
+      <!-- Profile -->
+      <div class="flex items-center gap-3 cursor-pointer flex-shrink-0" onclick="window.location.href='profile.html'">
+        <div class="w-10 h-10 rounded-full bg-purple-500 flex items-center justify-center text-white font-bold text-sm">
+          A
+        </div>
+        <div class="text-sm hidden sm:block">
+          <h3 class="font-semibold text-gray-700">Anuj</h3>
+          <p class="text-gray-500 text-xs">Student</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="pt-24 sm:pt-28 pb-12 sm:pb-16 px-4 sm:px-8 lg:px-12 max-w-7xl mx-auto relative z-10">
+    <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-blue-700 mb-8 sm:mb-10 text-center drop-shadow-lg">
+      🎓 Your Learning Roadmap
+    </h2>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+
+      <!-- Sample Card -->
+      <div class="group bg-white/90 backdrop-blur-lg rounded-2xl sm:rounded-3xl shadow-2xl hover:shadow-[0_0_50px_rgba(0,0,255,0.25)] hover:-translate-y-3 transform transition-all duration-500 p-4 sm:p-6 text-center border-t-4 border-blue-400">
+        <img src="https://img.icons8.com/color/96/html-5--v1.png" class="mx-auto mb-3 sm:mb-4 w-20 sm:w-24" alt="HTML" />
+        <h3 class="text-lg sm:text-2xl font-semibold text-gray-800 mb-2">HTML Basics</h3>
+        <p class="text-gray-600 mb-4 sm:mb-6 text-sm sm:text-base">Learn the building blocks of web structure and elements.</p>
+        <button onclick="startCourse('html')" class="bg-blue-600 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-full font-semibold hover:bg-blue-700 transition text-sm sm:text-base">Let's Start</button>
+      </div>
+
+      <div class="group bg-white/90 backdrop-blur-lg rounded-2xl sm:rounded-3xl shadow-2xl hover:shadow-[0_0_50px_rgba(255,140,0,0.25)] hover:-translate-y-3 transform transition-all duration-500 p-4 sm:p-6 text-center border-t-4 border-orange-400">
+        <img src="https://img.icons8.com/color/96/css3.png" class="mx-auto mb-3 sm:mb-4 w-20 sm:w-24" alt="CSS" />
+        <h3 class="text-lg sm:text-2xl font-semibold text-gray-800 mb-2">CSS Styling</h3>
+        <p class="text-gray-600 mb-4 sm:mb-6 text-sm sm:text-base">Master the art of styling your website beautifully.</p>
+        <button onclick="startCourse('css')" class="bg-orange-500 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-full font-semibold hover:bg-orange-600 transition text-sm sm:text-base">Learn Now</button>
+      </div>
+
+      <div class="group bg-white/90 backdrop-blur-lg rounded-2xl sm:rounded-3xl shadow-2xl hover:shadow-[0_0_50px_rgba(255,215,0,0.25)] hover:-translate-y-3 transform transition-all duration-500 p-4 sm:p-6 text-center border-t-4 border-yellow-400">
+        <img src="https://img.icons8.com/color/96/javascript.png" class="mx-auto mb-3 sm:mb-4 w-20 sm:w-24" alt="JS" />
+        <h3 class="text-lg sm:text-2xl font-semibold text-gray-800 mb-2">JavaScript Fundamentals</h3>
+        <p class="text-gray-600 mb-4 sm:mb-6 text-sm sm:text-base">Make your websites interactive and dynamic.</p>
+        <button onclick="startCourse('js')" class="bg-yellow-500 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-full font-semibold hover:bg-yellow-600 transition text-sm sm:text-base">Start Learning</button>
+      </div>
+
+      <div class="group bg-white/90 backdrop-blur-lg rounded-2xl sm:rounded-3xl shadow-2xl hover:shadow-[0_0_50px_rgba(50,205,50,0.25)] hover:-translate-y-3 transform transition-all duration-500 p-4 sm:p-6 text-center border-t-4 border-green-400">
+        <img src="https://img.icons8.com/color/96/python.png" class="mx-auto mb-3 sm:mb-4 w-20 sm:w-24" alt="Python" />
+        <h3 class="text-lg sm:text-2xl font-semibold text-gray-800 mb-2">Python for Beginners</h3>
+        <p class="text-gray-600 mb-4 sm:mb-6 text-sm sm:text-base">Kickstart your programming journey with Python.</p>
+        <button onclick="startCourse('python')" class="bg-green-500 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-full font-semibold hover:bg-green-600 transition text-sm sm:text-base">Explore</button>
+      </div>
+
+      <div class="group bg-white/90 backdrop-blur-lg rounded-2xl sm:rounded-3xl shadow-2xl hover:shadow-[0_0_50px_rgba(128,0,128,0.25)] hover:-translate-y-3 transform transition-all duration-500 p-4 sm:p-6 text-center border-t-4 border-purple-400">
+        <img src="https://img.icons8.com/color/96/java-coffee-cup-logo.png" class="mx-auto mb-3 sm:mb-4 w-20 sm:w-24" alt="Java" />
+        <h3 class="text-lg sm:text-2xl font-semibold text-gray-800 mb-2">Java Programming</h3>
+        <p class="text-gray-600 mb-4 sm:mb-6 text-sm sm:text-base">Understand OOP concepts and build strong logic.</p>
+        <button onclick="startCourse('java')" class="bg-purple-500 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-full font-semibold hover:bg-purple-600 transition text-sm sm:text-base">Start</button>
+      </div>
+
+      <div class="group bg-white/90 backdrop-blur-lg rounded-2xl sm:rounded-3xl shadow-2xl hover:shadow-[0_0_50px_rgba(255,20,147,0.25)] hover:-translate-y-3 transform transition-all duration-500 p-4 sm:p-6 text-center border-t-4 border-pink-400">
+        <img src="https://img.icons8.com/color/96/spring-logo.png" class="mx-auto mb-3 sm:mb-4 w-20 sm:w-24" alt="Spring Boot" />
+        <h3 class="text-lg sm:text-2xl font-semibold text-gray-800 mb-2">Spring Boot</h3>
+        <p class="text-gray-600 mb-4 sm:mb-6 text-sm sm:text-base">Build enterprise-grade backend applications.</p>
+        <button onclick="startCourse('springboot')" class="bg-pink-500 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-full font-semibold hover:bg-pink-600 transition text-sm sm:text-base">Let's Go</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="text-center py-4 sm:py-6 text-gray-600 text-xs sm:text-sm relative z-10 px-4">
+    © 2025 EduMate | Powered by Firebase + TailwindCSS + Three.js
+  </footer>
+
+  <!-- Firebase -->
+  <script type="module" src="firebase.js"></script>
+
+  <!-- JS for Courses -->
+  <script>
+    function startCourse(course) {
+      const courseLinks = {
+        html: "https://infyspringboard.onwingspan.com/web/en/app/toc/lex_auth_01384294644855603227106_shared/overview",
+        css: "https://infyspringboard.onwingspan.com/web/en/app/toc/lex_auth_0130944328695070722286_shared/overview",
+        js: "https://infyspringboard.onwingspan.com/web/en/app/toc/lex_auth_0130944298600366082408_shared/overview",
+        python: "https://infyspringboard.onwingspan.com/web/en/app/toc/lex_auth_012664745277808640481_shared/overview",
+        java: "https://infyspringboard.onwingspan.com/web/en/app/toc/lex_auth_01384793912231526456522_shared/overview",
+        springboot: "https://infyspringboard.onwingspan.com/web/en/app/toc/lex_auth_01384265689336217620788_shared/overview"
+      };
+      window.open(courseLinks[course], "_blank");
+    }
+  </script>
+
+  <!-- 3D Background Script -->
+  <script>
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('bg-canvas'), alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    // Particle system
+    const particleCount = 1500;
+    const positions = new Float32Array(particleCount * 3);
+    const colors = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 120;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 80;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 120;
+
+      colors[i * 3] = Math.random();
+      colors[i * 3 + 1] = Math.random();
+      colors[i * 3 + 2] = 1;
+    }
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    const material = new THREE.PointsMaterial({
+      size: 0.06,
+      vertexColors: true,
+      blending: THREE.AdditiveBlending,
+      transparent: true
+    });
+    const particles = new THREE.Points(geometry, material);
+    scene.add(particles);
+
+    camera.position.z = 8;
+
+    // Animation
+    let t = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      t += 0.002;
+      particles.rotation.x = t * 0.3;
+      particles.rotation.y = t * 0.2;
+      camera.position.x = Math.sin(t * 0.5) * 1.5;
+      camera.position.y = Math.cos(t * 0.3) * 1.0;
+      camera.lookAt(scene.position);
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
